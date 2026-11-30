@@ -1,6 +1,7 @@
 const {createServer} = require('node:http');
 const {readFile} = require('node:fs/promises');
 const path = require('node:path');
+const os = require('node:os');
 
 const root = __dirname;
 const host = process.env.HOST || '0.0.0.0';
@@ -65,4 +66,16 @@ const server = createServer(async (request, response) => {
 
 server.listen(port, host, () => {
   console.log(`Restaurant list listening on ${host}:${port}`);
+  if (host === '0.0.0.0') {
+    const addresses = Object.values(os.networkInterfaces())
+      .flatMap((interfaces) => interfaces || [])
+      .filter((address) => !address.internal && address.family === 'IPv4')
+      .map((address) => `http://${address.address}:${port}`);
+
+    if (addresses.length > 0) {
+      console.log(`VM interface URLs: ${addresses.join(', ')}`);
+    } else {
+      console.log('No non-loopback IPv4 addresses found on this VM.');
+    }
+  }
 });
