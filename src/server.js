@@ -3,6 +3,7 @@ const {readFile} = require('node:fs/promises');
 const path = require('node:path');
 
 const root = __dirname;
+const host = process.env.HOST || '0.0.0.0';
 const port = Number(process.env.PORT || 3000);
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
@@ -62,6 +63,6 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, '127.0.0.1', () => {
-  console.log(`Restaurant list runnig at http://127.0.0.1:${port}`);
+server.listen(port, host, () => {
+  console.log(`Restaurant list listening on ${host}:${port}`);
 });
