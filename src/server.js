@@ -4,7 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 
 const root = __dirname;
-const appBasePath = '/metro-y2s1-cpa';
+const appBasePath = '/app';
 const host = process.env.HOST || '0.0.0.0';
 const port = Number(process.env.PORT || 3000);
 const contentTypes = {
@@ -79,10 +79,17 @@ server.listen(port, host, () => {
     const addresses = Object.values(os.networkInterfaces())
       .flatMap((interfaces) => interfaces || [])
       .filter((address) => !address.internal && address.family === 'IPv4')
-      .map((address) => `http://${address.address}:${port}`);
+      .map((address) => address.address);
 
     if (addresses.length > 0) {
-      console.log(`VM interface URLs: ${addresses.join(', ')}`);
+      const apacheUrls = addresses.map(
+        (address) => `http://${address}${appBasePath}/`
+      );
+      const directUrls = addresses.map(
+        (address) => `http://${address}:${port}/`
+      );
+      console.log(`Apache proxy URLs: ${apacheUrls.join(', ')}`);
+      console.log(`Direct Node URLs: ${directUrls.join(', ')}`);
     } else {
       console.log('No non-loopback IPv4 addresses found on this VM.');
     }
