@@ -4,6 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 
 const root = __dirname;
+const appBasePath = '/app';
 const host = process.env.HOST || '0.0.0.0';
 const port = Number(process.env.PORT || 3000);
 const contentTypes = {
@@ -25,9 +26,17 @@ const server = createServer(async (request, response) => {
 
   let pathname;
   try {
-    pathname = decodeURIComponent(
-      new URL(request.url, 'http://localhost').pathname
-    );
+    const url = new URL(request.url, 'http://localhost');
+    pathname = decodeURIComponent(url.pathname);
+    if (pathname === appBasePath) {
+      response.writeHead(308, {Location: `${appBasePath}/${url.search}`});
+      response.end();
+      return;
+    }
+
+    if (pathname.startsWith(`${appBasePath}/`)) {
+      pathname = pathname.slice(appBasePath.length);
+    }
   } catch {
     response.writeHead(400);
     response.end('Bad request');
