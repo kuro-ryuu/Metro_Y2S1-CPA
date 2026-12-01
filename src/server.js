@@ -4,7 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 
 const root = __dirname;
-const appBasePath = '/app';
+const appBasePath = '/metro-y2s1-cpa';
 const host = process.env.HOST || '0.0.0.0';
 const port = Number(process.env.PORT || 3000);
 const contentTypes = {
