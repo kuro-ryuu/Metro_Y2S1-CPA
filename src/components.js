@@ -11,16 +11,23 @@ const escapeHtml = value =>
       })[character]
   );
 
-const restaurantRow = restaurant => {
+const restaurantRow = (restaurant, isFavorite) => {
   const {name, company} = restaurant;
   const row = document.createElement('tr');
 
-  row.innerHTML = `<td class="restaurant-name">${escapeHtml(name)}</td><td>${escapeHtml(company)}</td>`;
+  const favoriteLabel = isFavorite
+    ? `Remove ${name} from favorites`
+    : `Add ${name} to favorites`;
+  row.innerHTML = `<td><button class="restaurant-name" type="button">${escapeHtml(name)}</button></td>
+    <td>${escapeHtml(company)}</td>
+    <td><button class="favorite-toggle" type="button" aria-pressed="${isFavorite}" aria-label="${escapeHtml(favoriteLabel)}">${isFavorite ? '★ Favorited' : '☆ Favorite'}</button></td>`;
   return row;
 };
 
 const restaurantModal = (restaurant, menu, menuPeriod = 'daily') => {
   const {name, address, postalCode, city, phone, company} = restaurant;
+  const mapQuery = [name, address, postalCode, city].filter(Boolean).join(', ');
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   const {courses = [], days = [], loading = false, error = false} = menu ?? {};
   let menuHtml = '';
 
@@ -73,6 +80,10 @@ const restaurantModal = (restaurant, menu, menuPeriod = 'daily') => {
       <dt>Phone number</dt><dd>${escapeHtml(phone)}</dd>
       <dt>Company</dt><dd>${escapeHtml(company)}</dd>
     </dl>
+    <section aria-labelledby="restaurant-map-heading">
+      <h3 id="restaurant-map-heading">Display on map</h3>
+      <a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+    </section>
     <section aria-labelledby="restaurant-menu-heading">
       <label for="menu-period">Menu period</label>
       <select id="menu-period" name="menu-period">

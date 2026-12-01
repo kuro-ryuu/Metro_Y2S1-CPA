@@ -3,18 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Restaurants</title>
     <link rel="stylesheet" href="./index.css" />
     <script type="module" src="./index.js" defer></script>
   </head>
 
   <body>
     <h1>Restaurants</h1>
+    <div class="restaurant-toolbar">
+      <button id="favorites-filter" type="button" aria-pressed="false">Favorites</button>
+      <button id="export-favorites" type="button">Export favorites (CSV)</button>
+    </div>
+    <p id="app-status" role="status" aria-live="polite" hidden></p>
     <table>
       <thead>
         <tr>
           <th>Name</th>
           <th>Company</th>
+          <th>Favorite</th>
         </tr>
       </thead>
       <tbody></tbody>
