@@ -97,7 +97,7 @@ const renderRestaurants = () => {
       const isFavorite = favoriteIds.has(restaurantId);
       const row = restaurantRow(restaurant, isFavorite);
       const nameCell = row.querySelector('.restaurant-name');
-      const favoriteButton = row.querySelector('.favorite-toggle');
+      const favoriteCheckbox = row.querySelector('.favorite-toggle');
 
       nameCell.addEventListener('click', () => {
         document.querySelectorAll('.restaurant-name').forEach((element) => {
@@ -106,11 +106,11 @@ const renderRestaurants = () => {
         nameCell.classList.add('highlight');
         loadMenu(restaurant);
       });
-      favoriteButton.addEventListener('click', () => {
-        if (isFavorite) {
-          favoriteIds.delete(restaurantId);
-        } else {
+      favoriteCheckbox.addEventListener('change', () => {
+        if (favoriteCheckbox.checked) {
           favoriteIds.add(restaurantId);
+        } else {
+          favoriteIds.delete(restaurantId);
         }
         persistFavorites();
         renderRestaurants();
@@ -123,7 +123,7 @@ const renderRestaurants = () => {
     const emptyRow = document.createElement('tr');
     const emptyCell = document.createElement('td');
 
-    emptyCell.colSpan = 3;
+    emptyCell.colSpan = 4;
     emptyCell.textContent = showingFavorites
       ? 'No favorite restaurants yet.'
       : 'No restaurants available.';
@@ -187,7 +187,7 @@ const showRestaurantLoadError = () => {
   const row = document.createElement('tr');
   const errorCell = document.createElement('td');
 
-  errorCell.colSpan = 3;
+  errorCell.colSpan = 4;
   errorCell.textContent = 'Error loading restaurants.';
   row.append(errorCell);
   restaurantTableBody.append(row);

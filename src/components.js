@@ -11,23 +11,25 @@ const escapeHtml = value =>
       })[character]
   );
 
+const restaurantMapUrl = ({name, address, postalCode, city}) => {
+  const mapQuery = [name, address, postalCode, city].filter(Boolean).join(', ');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+};
+
 const restaurantRow = (restaurant, isFavorite) => {
   const {name, company} = restaurant;
   const row = document.createElement('tr');
-
-  const favoriteLabel = isFavorite
-    ? `Remove ${name} from favorites`
-    : `Add ${name} to favorites`;
+  const mapUrl = restaurantMapUrl(restaurant);
   row.innerHTML = `<td><button class="restaurant-name" type="button">${escapeHtml(name)}</button></td>
     <td>${escapeHtml(company)}</td>
-    <td><button class="favorite-toggle" type="button" aria-pressed="${isFavorite}" aria-label="${escapeHtml(favoriteLabel)}">${isFavorite ? '★ Favorited' : '☆ Favorite'}</button></td>`;
+    <td><a class="restaurant-map" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">Display on map</a></td>
+    <td><label class="favorite-checkbox"><input class="favorite-toggle" type="checkbox"${isFavorite ? ' checked' : ''} aria-label="${isFavorite ? 'Remove' : 'Add'} ${escapeHtml(name)} to favorites" /><span>Favorite</span></label></td>`;
   return row;
 };
 
 const restaurantModal = (restaurant, menu, menuPeriod = 'daily') => {
   const {name, address, postalCode, city, phone, company} = restaurant;
-  const mapQuery = [name, address, postalCode, city].filter(Boolean).join(', ');
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const mapUrl = restaurantMapUrl(restaurant);
   const {courses = [], days = [], loading = false, error = false} = menu ?? {};
   let menuHtml = '';
 
